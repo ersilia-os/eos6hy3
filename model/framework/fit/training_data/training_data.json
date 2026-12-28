@@ -1,0 +1,67 @@
+{
+  "eos_id": "eos6hy3",
+  "slug": "image-mol-hiv",
+  "task": "Annotation",
+  "subtask": "Activity prediction",
+  "ml_task": "classification",
+  "status": "extracted",
+  "caveat": "The model was trained on 32,901 of these 41,127 molecules (80%); the rest were held out. Which ones is not certain: the authors' evaluation code points to a scaffold split. Positives mix confirmed active (404) and moderately active (1,039) compounds.",
+  "licence_note": "Screening data of the NCI Developmental Therapeutics Program (DTP) AIDS Antiviral Screen, published by MoleculeNet and copied from DeepChem. The October 2026 collection recorded no licence statement.",
+  "label_origin": "measured",
+  "negatives": "measured",
+  "training_subset": "superset",
+  "n_trained": 32901,
+  "data_match": "exact",
+  "endpoints": [
+    {
+      "name": "prob_inh_hiv",
+      "status": "extracted",
+      "file": "data/prob_inh_hiv.csv",
+      "n_rows": 41127,
+      "n_positives": 1443,
+      "label_type": "binary",
+      "label_rule": "1 = confirmed active (CA) or confirmed moderately active (CM) in the DTP screen, 0 = confirmed inactive (CI)",
+      "n_excluded": 0,
+      "n_dropped": 0,
+      "n_unparseable_smiles": 0,
+      "source": "https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/HIV.csv",
+      "source_key": "column HIV_active",
+      "dataset_url": "https://wiki.nci.nih.gov/display/NCIDTPdata/AIDS+Antiviral+Screen+Data",
+      "data_license": "NOASSERTION",
+      "data_license_basis": "unrecorded",
+      "evidence": "model/checkpoints/hiv.pth is identical to the authors' released fine-tuned HIV file (sha256 a9058241; link in the README of github.com/HongxinXiang/ImageMol). Its batch-norm counter is 59,653 = 29 epochs x 2,057 batches, which at batch size 16 means 32,897 to 32,912 training molecules (80% is 32,901). The authors' hiv_processed_ac.csv (MPP.tar.gz on their Google Drive) has the same 41,127 SMILES and labels in the same order as the stored file and as DeepChem's HIV.csv.",
+      "confidence": "high",
+      "note": "The split is 80/10/10. https://github.com/HongxinXiang/ImageMol/blob/debc1c595e9262d923bcd97e5dee1cfe1a5a119d/evaluate.py builds it by Bemis-Murcko scaffold with no random seed: with RDKit 2024.03.6 this gives 32,901 training (1,232 positives), 4,113 validation (81) and 4,113 test (130) molecules; validation chose the checkpoint and neither held-out set trained the weights. The training script also offers random and stratified splits of the same size, and the checkpoint does not say which was used, so the full table is stored. Images are drawn from the SMILES as published. No repeated SMILES. n_unparseable_smiles counted with RDKit 2024.03.6."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "pubchem-10m-imagemol",
+      "status": "pointer",
+      "dataset_role": "self-supervised-pretraining",
+      "dataset": "ImageMol pretraining file data.csv (22 July 2022): the PubChem 10M list of ChemBERTa and DeepChem (September 2020) without 82 of its rows, plus three cluster labels per molecule",
+      "n_compounds": 9999918,
+      "label_type": "multiclass",
+      "label_rule": "three cluster numbers per molecule (columns k_100, k_1000 and k_10000), from K-means on MACCS fingerprints with K = 100, 1,000 and 10,000",
+      "label_origin": "computed",
+      "negatives": "none",
+      "training_subset": "none",
+      "data_match": "none",
+      "reason_code": "public_dataset",
+      "reason": "Public CSV of 649 MB (649,290,157 bytes) on the authors' Google Drive, so it is linked.",
+      "dataset_url": "https://drive.google.com/file/d/1t1Ws-wPYPeeuc8f_SGgnfUCVCzlM_jUJ/view",
+      "data_license": "NOASSERTION",
+      "data_license_source": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "data_license_basis": "database-terms",
+      "copied_from": "eos4avb",
+      "evidence": "Entry copied from the eos4avb record (ersilia-os/eos4avb pull request 21). The convolution weights of hiv.pth correlate 0.80 to 0.97 with those of ImageMol.pth.tar in eos4avb, so the model was fine-tuned from that network.",
+      "confidence": "high",
+      "note": "Used to pretrain the ResNet18 that was then fine-tuned on the HIV data. The details of how this list was checked are in the eos4avb record."
+    }
+  ],
+  "migration": {
+    "from": "October 2026 collection record (README, manifest.csv and coverage.csv)",
+    "collected": "October 2026",
+    "converted": "2026-12-28"
+  }
+}
